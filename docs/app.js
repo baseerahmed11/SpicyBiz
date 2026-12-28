@@ -82,7 +82,7 @@
     if (!rows.length) {
       var tr = document.createElement('tr');
       var td = cell('No listings match these filters.');
-      td.colSpan = 9; tr.appendChild(td); body.appendChild(tr);
+      td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
       return;
     }
     rows.forEach(function (l) {
@@ -93,8 +93,14 @@
       cat.className = 'sc-note'; cat.textContent = [l.category].concat(l.flags || []).join(' · ');
       name.appendChild(cat);
       tr.appendChild(name);
-      tr.appendChild(cell(place(l)));
-      tr.appendChild(cell(fmtMiles(l.distance_miles) + (l.distance_from ? ' from ' + l.distance_from : ''), 'sc-num'));
+      var where = cell(place(l));
+      if (l.distance_miles != null) {
+        var dist = document.createElement('div');
+        dist.className = 'sc-note';
+        dist.textContent = fmtMiles(l.distance_miles) + (l.distance_from ? ' from ' + l.distance_from : '');
+        where.appendChild(dist);
+      }
+      tr.appendChild(where);
       var typeCell = document.createElement('td');
       var chip = document.createElement('span');
       chip.className = 'sc-chip ' + (l.verdict === 'worth meeting' ? 'sc-chip--spice' : 'sc-chip--neutral');
@@ -133,6 +139,6 @@
       render();
     })
     .catch(function () {
-      $('rows').innerHTML = '<tr><td colspan="9">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="8">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
     });
 })();

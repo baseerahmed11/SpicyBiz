@@ -1,0 +1,16 @@
+{
+  "_comment": "Everything here is a starting guess. Change it to whatever you want to track.",
+  "region": {
+    "name": "Illinois and nearby states",
+    "states": ["IL", "IN", "WI", "IA", "MO", "MI"],
+    "cities": []
+  },
+  "region_presets": {
+    "chicago": { "name": "Chicago area", "states": ["IL"], "cities": ["Chicago", "Evanston", "Oak Park", "Schaumburg", "Naperville", "Joliet"] },
+    "illinois": { "name": "Illinois", "states": ["IL"], "cities": [] },
+    "midwest": { "name": "Illinois and nearby states", "states": ["IL", "IN", "WI", "IA", "MO", "MI"], "cities": [] }
+  },
+  "listing_types": ["for sale", "takeover", "franchise resale"],
+  "source_file": "data/sample_listings.csv",
+  "output_file": "docs/data.json"
+}

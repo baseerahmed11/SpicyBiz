@@ -1,0 +1,33 @@
+{
+  "repository": "spicyChicken59/design-system",
+  "commit": "79bb4e7b1d706edcb863d4c58cb6fa2549cbd4db",
+  "version": "2.15.0",
+  "files": {
+    "sc.css": "96e2c522fa38e04a152cf04624353b4766d69419a605831b939896fef6b44930",
+    "sc-theme.js": "1bbd0d1484abe7320368674e9b0c5777625dcd96248d1cbe0ecf044be9162d69",
+    "sc-charts.js": "3ea0fa2d58cace82a277801ece7e22a0e46a36fceba51f971f814225a8a99069",
+    "sc-map.js": "3cc9bc45b204d7343740305a440e3b9882bf8af32aa33a053217894620caced9",
+    "sc-motion.js": "354bd4e855d0678e4fa8c6ed80937cce8954d358aa8f39e16d56dcdeb5e8875e",
+    "sc-reading.js": "d6aa422919174b062549098392ac9fe7aa9ce263fb7a0a260f161082f2beacd8",
+    "sc-activity.js": "d86509ce43633fa478c7e8b216994d4752f61c7076b4b5986690929f18e80b97",
+    "sc-matrix-nav.js": "85b8d8584b0bc78d141a0746b4be3d4c8f040de648205318779da1758c6e804e",
+    "assets/apple-touch-icon.png": "5a86780d62829e950541c8b66cdfe7bf5c6dbd587d1664d4f91fa9dcdfa97177",
+    "assets/favicon-512.png": "e71e4dab85a0d706a7f82acf5ea178b6b510e9fa8848a7367bfe4d4aed65b52d",
+    "assets/favicon.ico": "1290eef86ae1af2266eec58aaac3f6d0f72c7ed4829d080d30b5c4ee7d0999d4",
+    "assets/sc-avatar-tile.svg": "9121794d5632085d4a5c978519829d5187b41887cf573537da0e7f95f64a6499",
+    "assets/sc-lockup-cream.png": "7d54c76ffdca05a98c08060cb1db87b8dc8bf3925657bc7143923b37837da26e",
+    "assets/sc-lockup-cream.svg": "be1787a3164d3648d2acbc639550798c5e643f4a5c1defe7f9a68edfdc752a59",
+    "assets/sc-lockup-ink.png": "6313cb94229e277ca8843ca395fa55553e7c91cb26f21d4c95f45c11a07ce4b5",
+    "assets/sc-lockup-ink.svg": "db1e89a2d20f62ea6fe3d67a7d8bc4c0a7baedc04ac04e50e1730b7cd6ad4ce5",
+    "assets/sc-mark-color-dark.svg": "4706f372f265bf8d4626b3b5e8a61bd2ecdab780adfa8c8b4df8cc189ec9fe1e",
+    "assets/sc-mark-color-light.svg": "06ba108fddaa59f9a01d8b486d0a8deba04dd5eba85c49057e3a55c342c13937",
+    "assets/sc-mark-mono-cream.svg": "92980ebc35f1b86dbf252a4444b9aa0499cd5023967e4fab77099adc12ecaaf2",
+    "assets/sc-mark-mono-ink.svg": "32c771ad796fce2ef0f7a6b45aeeaa2b5994ff2ed69b328798612aedecd53b39",
+    "assets/sc-media-specimen-portrait.svg": "86c12e9caec1a5455190dc08a4dd201456e3df824b20d7b76f68bf352bd78a71",
+    "assets/sc-media-specimen-wide-finish.svg": "6317662106deade4c7d02eecbcc1a7248a51c1a02a584cf98737f306b819197c",
+    "assets/sc-media-specimen-wide-start.svg": "b7376648dd4fddcc40e6462909f27304bc0451d7a4a2c6940903ef596be42022",
+    "assets/sc-pattern-ink.svg": "24ef5abac6a55f4f259a6b2fc08c2da02af30d2274d577f08f4562511bf26283",
+    "assets/sc-pattern-paper.svg": "d760c6f77fcac737ce15c5f1950feffd8ccadeef8d4aa478e4abbee3b62fa21b",
+    "assets/sc-pattern-wine.svg": "859cc5f083ae93ab0e70dab57f6571ed5201cc37f2d639b5619cad74980af576"
+  }
+}

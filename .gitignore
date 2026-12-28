@@ -1,0 +1,9 @@
+# python
+__pycache__/
+*.pyc
+
+# local Claude Code settings (shared settings ARE versioned)
+.claude/settings.local.json
+
+# scratch
+*.tmp

@@ -1,0 +1,23 @@
+name: check
+
+# Runs on every push and pull request: the tests pass, and the page's data still builds.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Data builds and is valid JSON
+        run: |
+          python tracker.py
+          python -c "import json; json.load(open('docs/data.json')); print('data.json ok')"

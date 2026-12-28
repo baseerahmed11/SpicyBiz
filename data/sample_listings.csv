@@ -1,0 +1,14 @@
+id,name,category,city,state,listing_type,asking_price,annual_revenue,cash_flow,listed_on,source
+S-001,Sample Corner Bakery,Food & drink,Chicago,IL,for sale,185000,420000,96000,2026-11-02,sample
+S-002,Sample Laundromat,Services,Oak Park,IL,for sale,240000,310000,88000,2026-11-15,sample
+S-003,Sample Auto Repair Shop,Automotive,Joliet,IL,takeover,150000,510000,72000,2026-10-21,sample
+S-004,Sample Pizza Franchise,Food & drink,Naperville,IL,franchise resale,325000,890000,140000,2026-12-01,sample
+S-005,Sample Hardware Store,Retail,Rockford,IL,for sale,410000,1250000,165000,2026-09-30,sample
+S-006,Sample Cleaning Company,Services,Milwaukee,WI,for sale,120000,260000,70000,2026-12-05,sample
+S-007,Sample Coffee Shop,Food & drink,Indianapolis,IN,takeover,95000,230000,41000,2026-11-28,sample
+S-008,Sample Print Shop,Business services,Davenport,IA,for sale,175000,380000,82000,2026-10-12,sample
+S-009,Sample Daycare Center,Education,St. Louis,MO,for sale,560000,940000,210000,2026-11-09,sample
+S-010,Sample Car Wash,Automotive,Grand Rapids,MI,for sale,780000,610000,230000,2026-12-10,sample
+S-011,Sample Grocery Market,Retail,Chicago,IL,takeover,290000,1400000,120000,2026-12-14,sample
+S-012,Sample Fitness Studio,Health & fitness,Evanston,IL,franchise resale,210000,450000,90000,2026-12-18,sample
+S-013,Sample Diner,Food & drink,Columbus,OH,for sale,160000,520000,75000,2026-11-20,sample

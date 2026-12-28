@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#111F31">
+<title>SpicyBiz — businesses for sale</title>
+<meta name="description" content="A starter tracker for businesses listed for sale or takeover around Illinois.">
+<link rel="icon" href="design-system/assets/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="design-system/assets/sc-avatar-tile.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="design-system/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- The design system: a pinned copy in docs/design-system/, see provenance.json there. -->
+<link rel="stylesheet" href="design-system/sc.css">
+<script src="design-system/sc-theme.js"></script>
+</head>
+<body>
+
+<a class="sc-skip" href="#main-content">Skip to content</a>
+
+<header class="sc-masthead">
+  <a class="sc-brand" href="./">
+    <img class="sc-mark" src="design-system/assets/sc-mark-color-dark.svg" alt="">
+    <span><span class="sc-brand__name">SpicyBiz</span><span class="sc-brand__sub">businesses for sale nearby</span></span>
+  </a>
+  <div class="sc-masthead__right">
+    <div class="sc-theme-toggle" role="group" aria-label="Theme">
+      <button type="button" data-theme="dark">Dark</button>
+      <button type="button" data-theme="light">Light</button>
+      <button type="button" data-theme="auto">Auto</button>
+    </div>
+  </div>
+</header>
+
+<main class="sc-wrap" id="main-content">
+  <div class="sc-title">
+    <div class="sc-eyebrow">starter · <span id="region-name">region</span></div>
+    <h1>Businesses listed for sale or takeover, in one place.</h1>
+    <p class="sc-dek">A first sketch. What it tracks, where, and how is yours to decide.</p>
+    <div class="sc-meta"><span id="generated">Not built yet</span><span class="sc-sep">·</span><span>Source: made-up sample listings</span></div>
+  </div>
+
+  <div class="sc-callout sc-callout--warning" id="sample-note">
+    <div class="sc-callout__label">Sample data</div>
+    <p>Every business on this page is invented to show the layout. None of them is a real listing.</p>
+  </div>
+
+  <section class="sc-section" aria-labelledby="figures-heading">
+    <h2 class="sc-sr-only" id="figures-heading">Key figures</h2>
+    <div class="sc-grid sc-grid--3">
+      <div class="sc-tile"><div class="sc-tile__label">Listings</div><div class="sc-tile__value" id="t-count">–</div><div class="sc-tile__sub">in this region</div></div>
+      <div class="sc-tile"><div class="sc-tile__label">Median asking</div><div class="sc-tile__value" id="t-median">–</div><div class="sc-tile__sub">half ask less, half ask more</div></div>
+      <div class="sc-tile"><div class="sc-tile__label">Median multiple</div><div class="sc-tile__value" id="t-multiple">–</div><div class="sc-tile__sub">asking ÷ yearly cash flow</div></div>
+    </div>
+  </section>
+
+  <section class="sc-section sc-card">
+    <div class="sc-card__head"><div><h2>Listings</h2><p class="sc-hint">Newest first. Filter by state, type or a word in the name.</p></div></div>
+    <div class="sc-filters">
+      <label class="sc-field">State <select class="sc-select" id="f-state"><option value="">All states</option></select></label>
+      <label class="sc-field">Type <select class="sc-select" id="f-type"><option value="">All types</option></select></label>
+      <label class="sc-field">Search <input class="sc-input" type="search" id="f-search" placeholder="name, city or category"></label>
+    </div>
+    <div class="sc-table-scroll"><table class="sc-table">
+      <thead><tr>
+        <th scope="col">Business</th>
+        <th scope="col">Location</th>
+        <th scope="col">Type</th>
+        <th scope="col" class="sc-num">Asking</th>
+        <th scope="col" class="sc-num">Cash flow</th>
+        <th scope="col" class="sc-num">Multiple</th>
+        <th scope="col">Listed</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer class="sc-foot">
+  <span>SpicyBiz starter · sample data only</span>
+  <a class="sc-watermark" href="https://github.com/spicyChicken59" rel="author">
+    <img class="sc-mark" src="design-system/assets/sc-mark-mono-cream.svg" alt="">
+    <span class="sc-watermark__name">SpicyChicken</span>
+  </a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

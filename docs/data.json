@@ -45,11 +45,11 @@
     "LCA-3069"
   ],
   "summary": {
-    "count": 44,
+    "count": 42,
     "median_asking": 550000,
-    "median_multiple": 2.5,
+    "median_multiple": 2.44,
     "by_type": {
-      "for sale": 44
+      "for sale": 42
     }
   },
   "listings": [
@@ -1101,42 +1101,6 @@
       "verdict": "verify first"
     },
     {
-      "id": "BS-mexican",
-      "name": "Mexican restaurant & bar",
-      "category": "Food & drink",
-      "city": "Schaumburg",
-      "state": "IL",
-      "listing_type": "for sale",
-      "asking_price": 349900,
-      "annual_revenue": 1000000,
-      "cash_flow": 132000,
-      "listed_on": "2026-10",
-      "source": "bizscout.com",
-      "area": "Schaumburg",
-      "in_range": "yes",
-      "signals": "staff reason",
-      "needs": "",
-      "conflict": "",
-      "watch": "Seller says 20 hours a week. Thin once you pay yourself and the loan.",
-      "ask": "Lease terms? Catering share of sales?",
-      "contact": "Inquiry form on BizScout (free account)",
-      "url": "https://www.bizscout.com/businesses-for-sale/thriving-mexican-restaurant-and-bar-with-diverse-revenue-streams/340249574",
-      "multiple": 2.65,
-      "distance_miles": 10.3,
-      "distance_from": "Buffalo Grove",
-      "score": 44,
-      "coverage": 1.22,
-      "loan_payment": 50991,
-      "left_over": 11009,
-      "down_payment": 34990,
-      "signals_found": [
-        "staff",
-        "reason"
-      ],
-      "flags": [],
-      "verdict": "too thin"
-    },
-    {
       "id": "BSB-salon",
       "name": "Full-service salon & spa, since 2007",
       "category": "Beauty",
@@ -1584,41 +1548,6 @@
       "loan_payment": 61935,
       "left_over": -59935,
       "down_payment": 42500,
-      "signals_found": [
-        "repeat"
-      ],
-      "flags": [],
-      "verdict": "too thin"
-    },
-    {
-      "id": "LCA-3122",
-      "name": "Liquor store, Lake Country",
-      "category": "Retail",
-      "city": "",
-      "state": "WI",
-      "listing_type": "for sale",
-      "asking_price": 249900,
-      "annual_revenue": 620065,
-      "cash_flow": 50000,
-      "listed_on": "",
-      "source": "lakecountryadvisors.com",
-      "area": "Southeastern Wisconsin",
-      "in_range": "likely",
-      "signals": "repeat",
-      "needs": "",
-      "conflict": "",
-      "watch": "Profit is below a normal wage.",
-      "ask": "Does the liquor license transfer?",
-      "contact": "Lake Country Advisors (262) 420-1998",
-      "url": "https://lakecountryadvisors.com/business/3122-liquor-store-business-for-sale-southeast-wi-lake-country-area/",
-      "multiple": 5.0,
-      "distance_miles": null,
-      "distance_from": null,
-      "score": 8,
-      "coverage": -0.55,
-      "loan_payment": 36418,
-      "left_over": -56418,
-      "down_payment": 24990,
       "signals_found": [
         "repeat"
       ],

@@ -172,6 +172,15 @@ def assess(listing, scoring):
             "signals_found": signals, "flags": flags, "verdict": verdict}
 
 
+def years_in_business(listing, today=None):
+    """What the listing says ('50+'), else worked out from the year it opened, else ''."""
+    if listing.get("years_in_business"):
+        return listing["years_in_business"]
+    if listing.get("established"):
+        return str((today or date.today()).year - int(listing["established"]))
+    return ""
+
+
 def summarize(listings):
     prices = [l["asking_price"] for l in listings if l["asking_price"]]
     multiples = [m for m in (multiple(l) for l in listings) if m is not None]
@@ -212,6 +221,7 @@ def build(config):
     if scoring:
         for l in kept:
             l.update(assess(l, scoring))
+            l["years_in_business"] = years_in_business(l)
         kept.sort(key=lambda l: -1 if l["score"] is None else l["score"], reverse=True)
         top = [l["id"] for l in kept if l["verdict"] == "worth meeting"][:scoring["top_picks"]]
     else:

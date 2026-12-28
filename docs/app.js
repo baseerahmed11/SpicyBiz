@@ -26,6 +26,10 @@
     return a;
   }
 
+  function financing(l) {
+    return { SBA: 'SBA', owner: 'Owner', bank: 'Bank (possible)' }[l.financing] || 'Not stated';
+  }
+
   function para(parent, label, text) {
     if (!text) return;
     var p = document.createElement('p'), b = document.createElement('strong');
@@ -51,6 +55,8 @@
       para(card, 'Price', fmtMoney(l.asking_price) + ' cash');
       para(card, 'Expected yearly profit, you run it', fmtMoney(l.cash_flow) + ' (' + fmtPct(l.return_owner_run) + ' of your cash back each year)');
       para(card, 'Expected yearly profit, with a manager', fmtMoney(l.profit_with_manager) + ' (' + fmtPct(l.return_with_manager) + ')');
+      para(card, 'Years in business', l.years_in_business || 'Not stated');
+      para(card, 'SBA or owner financing', l.financing_note || 'Not stated, so ask');
       para(card, 'Watch out', l.watch);
       para(card, 'Ask the owner', l.ask);
       para(card, 'Contact', l.contact);
@@ -74,6 +80,8 @@
       if (state && l.state !== state) return false;
       if (band.length === 2 && (l.distance_miles == null || l.distance_miles < band[0] || l.distance_miles > band[1])) return false;
       if (type && l.verdict !== type) return false;
+      var fin = $('f-fin').value;
+      if (fin && (l.financing || 'none') !== fin) return false;
       if (q && (l.name + ' ' + place(l) + ' ' + l.category).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
@@ -82,7 +90,7 @@
     if (!rows.length) {
       var tr = document.createElement('tr');
       var td = cell('No listings match these filters.');
-      td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+      td.colSpan = 9; tr.appendChild(td); body.appendChild(tr);
       return;
     }
     rows.forEach(function (l) {
@@ -101,12 +109,12 @@
         where.appendChild(dist);
       }
       tr.appendChild(where);
-      var typeCell = document.createElement('td');
       var chip = document.createElement('span');
       chip.className = 'sc-chip ' + (l.verdict === 'worth meeting' ? 'sc-chip--spice' : 'sc-chip--neutral');
       chip.textContent = l.verdict;
-      typeCell.appendChild(chip);
-      tr.appendChild(typeCell);
+      name.appendChild(chip);
+      tr.appendChild(cell(l.years_in_business || 'Not stated'));
+      tr.appendChild(cell(financing(l)));
       tr.appendChild(cell(fmtMoney(l.asking_price), 'sc-num'));
       tr.appendChild(cell(fmtMoney(l.cash_flow), 'sc-num'));
       tr.appendChild(cell(fmtMoney(l.profit_with_manager), 'sc-num'));
@@ -134,11 +142,11 @@
       $('t-multiple').textContent = fmtMultiple(data.summary.median_multiple);
       fillSelect($('f-state'), Array.from(new Set(all.map(function (l) { return l.state; }))).sort());
       fillSelect($('f-type'), Array.from(new Set(all.map(function (l) { return l.verdict; }))).sort());
-      ['f-state', 'f-distance', 'f-type', 'f-search'].forEach(function (id) { $(id).addEventListener('input', render); });
+      ['f-state', 'f-distance', 'f-fin', 'f-type', 'f-search'].forEach(function (id) { $(id).addEventListener('input', render); });
       renderPicks(data);
       render();
     })
     .catch(function () {
-      $('rows').innerHTML = '<tr><td colspan="8">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="9">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
     });
 })();

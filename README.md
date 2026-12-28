@@ -107,6 +107,12 @@ create `config.local.json` (git ignores it):
 `tracker.py` then also builds `docs/data.local.json`, which the page uses on localhost only.
 Neither file should ever be committed.
 
+## Financing and years in business
+
+`financing` is `SBA`, `owner`, `bank` or blank, with the listing's own claim in `financing_note`. Blank
+means the listing doesn't say. `years_in_business` holds what the listing states; when only an opening
+year is known, put it in `established` and the years are worked out.
+
 ## How listings are scored
 
 Out of 100: price against profit (30), yearly return on an all-cash purchase after paying a manager (30), size of the profit

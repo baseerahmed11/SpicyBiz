@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -91,6 +92,26 @@ class AssessTest(unittest.TestCase):
         self.assertEqual(self.verdict(**{**good, "annual_revenue": 300000}), "verify first")
         self.assertEqual(self.verdict(**{**good, "cash_flow": 90000}), "too thin")
         self.assertEqual(self.verdict(cash_flow=None), "no numbers")
+
+
+class ListingFieldsTest(unittest.TestCase):
+    def test_years_in_business(self):
+        today = date(2026, 12, 28)
+        self.assertEqual(tracker.years_in_business({"years_in_business": "50+"}, today), "50+")
+        self.assertEqual(tracker.years_in_business({"established": "1965"}, today), "61")
+        self.assertEqual(tracker.years_in_business({}, today), "")
+
+    def test_listings_file_is_clean(self):
+        rows = tracker.load_listings(tracker.ROOT / "data" / "listings.csv")
+        self.assertEqual(len({r["id"] for r in rows}), len(rows))
+        for r in rows:
+            with self.subTest(r["id"]):
+                self.assertIn(r["financing"], ("", "SBA", "owner", "bank"))
+                self.assertEqual(bool(r["financing"]), bool(r["financing_note"]))
+                self.assertIn(r["in_range"], ("yes", "likely", "ask"))
+                self.assertTrue(r["url"].startswith("https://"))
+                self.assertTrue(r["contact"] and r["asking_price"] and r["cash_flow"])
+                self.assertNotIn("liquor store", r["name"].lower())
 
 
 class PrivateCenterTest(unittest.TestCase):

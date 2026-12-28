@@ -7,11 +7,54 @@
   function fmtMoney(v) { return v == null ? '–' : money.format(v); }
   function fmtMultiple(v) { return v == null ? '–' : v.toFixed(1) + '×'; }
 
+  function fmtMiles(v) { return v == null ? '–' : v.toFixed(0) + ' mi'; }
+
   function cell(text, cls) {
     var td = document.createElement('td');
     if (cls) td.className = cls;
     td.textContent = text;
     return td;
+  }
+
+  function place(l) { return (l.city || l.area) + (l.in_range === 'ask' ? ' (city not given)' : ''); }
+
+  function link(l) {
+    if (!/^https:/.test(l.url || '')) return document.createTextNode(l.name);
+    var a = document.createElement('a');
+    a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.name;
+    return a;
+  }
+
+  function para(parent, label, text) {
+    if (!text) return;
+    var p = document.createElement('p'), b = document.createElement('strong');
+    b.textContent = label + ': ';
+    p.appendChild(b); p.appendChild(document.createTextNode(text)); parent.appendChild(p);
+  }
+
+  function renderPicks(data) {
+    var s = data.scoring;
+    if (!s) return;
+    $('assumptions').textContent = 'Assumes ' + Math.round(s.down_payment * 100) + '% down, a ' + s.loan_years + '-year loan at ' +
+      (s.loan_rate * 100).toFixed(1) + '%, and ' + money.format(s.owner_pay) + ' a year to pay yourself or a manager.';
+    data.top_picks.forEach(function (id, i) {
+      var l = all.filter(function (x) { return x.id === id; })[0];
+      var card = document.createElement('article');
+      card.className = 'sc-card';
+      var h = document.createElement('h3');
+      h.textContent = (i + 1) + '. '; h.appendChild(link(l)); card.appendChild(h);
+      var where = document.createElement('p');
+      where.className = 'sc-note';
+      where.textContent = place(l) + ' · score ' + l.score + (l.listed_on ? ' · listed ' + l.listed_on : '');
+      card.appendChild(where);
+      para(card, 'Price', fmtMoney(l.asking_price) + ' (' + fmtMultiple(l.multiple) + ' yearly profit)');
+      para(card, 'Stated profit', fmtMoney(l.cash_flow) + ' a year');
+      para(card, 'Left after loan and your pay', fmtMoney(l.left_over) + ' a year');
+      para(card, 'Watch out', l.watch);
+      para(card, 'Ask the owner', l.ask);
+      para(card, 'Contact', l.contact);
+      $('picks').appendChild(card);
+    });
   }
 
   function fillSelect(select, values) {
@@ -24,11 +67,13 @@
 
   function render() {
     var state = $('f-state').value, type = $('f-type').value;
+    var band = $('f-distance').value.split('-').map(Number);
     var q = $('f-search').value.trim().toLowerCase();
     var rows = all.filter(function (l) {
       if (state && l.state !== state) return false;
-      if (type && l.listing_type !== type) return false;
-      if (q && (l.name + ' ' + l.city + ' ' + l.category).toLowerCase().indexOf(q) === -1) return false;
+      if (band.length === 2 && (l.distance_miles == null || l.distance_miles < band[0] || l.distance_miles > band[1])) return false;
+      if (type && l.verdict !== type) return false;
+      if (q && (l.name + ' ' + place(l) + ' ' + l.category).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
     var body = $('rows');
@@ -36,33 +81,41 @@
     if (!rows.length) {
       var tr = document.createElement('tr');
       var td = cell('No listings match these filters.');
-      td.colSpan = 7; tr.appendChild(td); body.appendChild(tr);
+      td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
       return;
     }
     rows.forEach(function (l) {
       var tr = document.createElement('tr');
-      var name = cell(l.name);
+      var name = cell('');
+      name.appendChild(link(l));
       var cat = document.createElement('div');
-      cat.className = 'sc-note'; cat.textContent = l.category;
+      cat.className = 'sc-note'; cat.textContent = [l.category].concat(l.flags || []).join(' · ');
       name.appendChild(cat);
       tr.appendChild(name);
-      tr.appendChild(cell(l.city + ', ' + l.state));
+      tr.appendChild(cell(place(l)));
+      tr.appendChild(cell(fmtMiles(l.distance_miles), 'sc-num'));
       var typeCell = document.createElement('td');
       var chip = document.createElement('span');
-      chip.className = 'sc-chip ' + (l.listing_type === 'takeover' ? 'sc-chip--spice' : 'sc-chip--neutral');
-      chip.textContent = l.listing_type;
+      chip.className = 'sc-chip ' + (l.verdict === 'worth meeting' ? 'sc-chip--spice' : 'sc-chip--neutral');
+      chip.textContent = l.verdict;
       typeCell.appendChild(chip);
       tr.appendChild(typeCell);
       tr.appendChild(cell(fmtMoney(l.asking_price), 'sc-num'));
       tr.appendChild(cell(fmtMoney(l.cash_flow), 'sc-num'));
       tr.appendChild(cell(fmtMultiple(l.multiple), 'sc-num'));
-      tr.appendChild(cell(l.listed_on));
+      tr.appendChild(cell(l.score == null ? '–' : l.score, 'sc-num'));
       body.appendChild(tr);
     });
   }
 
-  fetch('data.json', { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  function load(file) {
+    return fetch(file, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  // On your own computer, prefer the private build (see config.local.json in the README).
+  var local = ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1;
+  (local ? load('data.local.json').catch(function () { return load('data.json'); }) : load('data.json'))
     .then(function (data) {
       all = data.listings || [];
       $('region-name').textContent = data.region.name;
@@ -72,11 +125,12 @@
       $('t-median').textContent = fmtMoney(data.summary.median_asking);
       $('t-multiple').textContent = fmtMultiple(data.summary.median_multiple);
       fillSelect($('f-state'), Array.from(new Set(all.map(function (l) { return l.state; }))).sort());
-      fillSelect($('f-type'), Array.from(new Set(all.map(function (l) { return l.listing_type; }))).sort());
-      ['f-state', 'f-type', 'f-search'].forEach(function (id) { $(id).addEventListener('input', render); });
+      fillSelect($('f-type'), Array.from(new Set(all.map(function (l) { return l.verdict; }))).sort());
+      ['f-state', 'f-distance', 'f-type', 'f-search'].forEach(function (id) { $(id).addEventListener('input', render); });
+      renderPicks(data);
       render();
     })
     .catch(function () {
-      $('rows').innerHTML = '<tr><td colspan="7">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="8">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
     });
 })();

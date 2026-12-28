@@ -12,6 +12,7 @@ Run it:  python3 tracker.py
 
 import csv
 import json
+import math
 import statistics
 import sys
 from datetime import date
@@ -19,11 +20,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 NUMBER_FIELDS = ("asking_price", "annual_revenue", "cash_flow")
+EARTH_RADIUS_MILES = 3958.8
 
 
 def load_config(path=ROOT / "config.json"):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def with_private_center(config, path=ROOT / "config.local.json"):
+    """The config measured from the private center in config.local.json, or None without one."""
+    if not path.exists():
+        return None
+    local = load_config(path)
+    region = dict(config["region"], center=local["center"])
+    return dict(config, region=region, output_file=local["output_file"])
 
 
 def load_listings(path):
@@ -38,8 +49,50 @@ def load_listings(path):
     return rows
 
 
+def place_key(city, state):
+    """Same key for 'St. Francis' and 'Saint Francis', 'Mt Pleasant' and 'Mount Pleasant'."""
+    words = city.lower().replace(".", " ").split()
+    short = {"st": "saint", "mt": "mount", "ft": "fort"}
+    if words and words[0] in short:
+        words[0] = short[words[0]]
+    return " ".join(words), state.strip().upper()
+
+
+def load_places(path=ROOT / "data" / "places.csv"):
+    """City coordinates: {(city, state): [(lat, lon), ...]}. A few names occur twice in a state."""
+    places = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            point = (float(row["lat"]), float(row["lon"]))
+            places.setdefault(place_key(row["city"], row["state"]), []).append(point)
+    return places
+
+
+def miles_between(a, b):
+    """Straight-line miles between two (lat, lon) points."""
+    lat1, lon1, lat2, lon2 = map(math.radians, (*a, *b))
+    h = (math.sin((lat2 - lat1) / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+    return 2 * EARTH_RADIUS_MILES * math.asin(math.sqrt(h))
+
+
+def distance(listing, region, places):
+    """Miles from the region's center to the listing's city, or None when the city is unknown.
+
+    When a state has two places with the same name, the nearer one is used.
+    """
+    points = places.get(place_key(listing["city"], listing["state"]))
+    if not points:
+        return None
+    center = (region["center"]["lat"], region["center"]["lon"])
+    return min(miles_between(center, p) for p in points)
+
+
 def in_region(listing, region):
-    """True when a listing is in one of the region's states (and cities, if any are named)."""
+    """True when a listing is in one of the region's states (and cities, if any are named).
+
+    A radius, if the region has one, is applied separately in build().
+    """
     states = {s.upper() for s in region.get("states", [])}
     cities = {c.lower() for c in region.get("cities", [])}
     if states and listing["state"].upper() not in states:
@@ -55,6 +108,58 @@ def multiple(listing):
     if not price or not flow:
         return None
     return round(price / flow, 2)
+
+
+SIGNALS = ("years", "staff", "repeat", "handover", "reason")
+
+
+def clamp(x):
+    return max(0.0, min(1.0, x))
+
+
+def yearly_loan_payment(price, scoring):
+    loan = price * (1 - scoring["down_payment"])
+    r, n = scoring["loan_rate"] / 12, scoring["loan_years"] * 12
+    return 12 * loan * r / (1 - (1 + r) ** -n)
+
+
+def assess(listing, scoring):
+    """Score one listing 0-100 and say what kind of lead it is.
+
+    30 points price against profit, 30 loan coverage after paying yourself, 15 size of profit,
+    25 for details in the listing (5 each: 10+ years, staff in place, repeat customers,
+    seller helps with the handover, a stated reason for selling).
+    """
+    price, flow, revenue = (listing[f] for f in ("asking_price", "cash_flow", "annual_revenue"))
+    m = multiple(listing)
+    if m is None:
+        return {"score": None, "verdict": "no numbers", "flags": []}
+    debt = yearly_loan_payment(price, scoring)
+    left = flow - scoring["owner_pay"] - debt
+    coverage = (flow - scoring["owner_pay"]) / debt
+    signals = [s for s in SIGNALS if s in (listing.get("signals") or "").split()]
+    score = (30 * clamp((5 - m) / 3.5) + 30 * clamp((coverage - 0.8) / 1.7)
+             + 15 * clamp(flow / 300000) + 5 * len(signals))
+    flags = []
+    if listing.get("conflict"):
+        flags.append(listing["conflict"])
+    if m < 1.2:
+        flags.append("Price is about a year of profit or less: too good without proof")
+    if revenue and flow / revenue > 0.4:
+        flags.append(f"Claims to keep {flow / revenue:.0%} of sales as profit")
+    if flags and not listing.get("needs"):
+        verdict = "verify first"
+    elif listing.get("needs"):
+        verdict = "needs license"
+    elif coverage < scoring["min_coverage"]:
+        verdict = "too thin"
+    elif listing.get("in_range") == "ask":
+        verdict = "ask location"
+    else:
+        verdict = "worth meeting"
+    return {"score": round(score), "coverage": round(coverage, 2), "loan_payment": round(debt),
+            "left_over": round(left), "down_payment": round(price * scoring["down_payment"]),
+            "signals_found": signals, "flags": flags, "verdict": verdict}
 
 
 def summarize(listings):
@@ -74,24 +179,61 @@ def summarize(listings):
 def build(config):
     listings = load_listings(ROOT / config["source_file"])
     region = config["region"]
-    kept = [dict(l, multiple=multiple(l)) for l in listings if in_region(l, region)]
-    kept.sort(key=lambda l: l["listed_on"], reverse=True)
+    radius = region.get("radius_miles")
+    places = load_places() if radius is not None else {}
+    kept, unplaced = [], []
+    for l in listings:
+        if not in_region(l, region):
+            continue
+        miles = None
+        if radius is not None and not l["city"] and l.get("area"):
+            pass  # broker gives only a county or region; in_range says how sure we are
+        elif radius is not None:
+            miles = distance(l, region, places)
+            if miles is None:
+                unplaced.append(f"{l['id']} {l['name']} ({l['city']}, {l['state']})")
+                continue
+            if miles > radius:
+                continue
+            miles = round(miles, 1)
+        kept.append(dict(l, multiple=multiple(l), distance_miles=miles))
+    scoring = config.get("scoring")
+    top = []
+    if scoring:
+        for l in kept:
+            l.update(assess(l, scoring))
+        kept.sort(key=lambda l: -1 if l["score"] is None else l["score"], reverse=True)
+        top = [l["id"] for l in kept if l["verdict"] == "worth meeting"][:scoring["top_picks"]]
+    else:
+        kept.sort(key=lambda l: l["listed_on"], reverse=True)
     return {
         "generated_on": date.today().isoformat(),
         "region": region,
         "sample_data": all(l.get("source") == "sample" for l in kept),
+        "unplaced": unplaced,
+        "scoring": scoring,
+        "top_picks": top,
         "summary": summarize(kept),
         "listings": kept,
     }
 
 
-def main(argv=None):
-    config = load_config()
+def write(config):
     data = build(config)
     out = ROOT / config["output_file"]
     out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     s = data["summary"]
     print(f"{s['count']} listings in {data['region']['name']} -> {out.relative_to(ROOT)}")
+    for name in data["unplaced"]:
+        print(f"left out, city not in data/places.csv: {name}", file=sys.stderr)
+
+
+def main(argv=None):
+    config = load_config()
+    write(config)
+    private = with_private_center(config)
+    if private:
+        write(private)
     return 0
 
 

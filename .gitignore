@@ -5,5 +5,9 @@ __pycache__/
 # local Claude Code settings (shared settings ARE versioned)
 .claude/settings.local.json
 
+# private exact center and the page data built from it (never commit)
+config.local.json
+docs/data.local.json
+
 # scratch
 *.tmp

@@ -1,11 +1,10 @@
 # SpicyBiz
 
-**A starter for tracking businesses that are listed for sale or up for takeover** — around
-Chicago, across Illinois, or Illinois plus the nearby states. Which of those it covers, where
-the listings come from and what it shows are all still open. This repo is a skeleton to build on,
-not a finished app.
+**Tracks and ranks businesses that are listed for sale or up for takeover** — within
+60 miles of Franklin, Wisconsin. Where the listings come from and what it shows are still open. This is an early
+version.
 
-Everything in it today runs on **made-up sample listings**. None of them is a real business.
+`data/listings.csv` holds real public listings, gathered December 28, 2026. Figures are what sellers state, not verified.
 
 ## The idea, loosely
 
@@ -22,7 +21,9 @@ listings worth a closer look.
 
 ```
 config.json                 the region and listing types to track (start here)
-data/sample_listings.csv    13 invented listings, one row per business
+data/listings.csv           real listings, one row per business
+data/sample_listings.csv    13 invented listings, kept for reference
+data/places.csv             coordinates of Wisconsin and Illinois cities, for the radius
 tracker.py                  reads the listings, keeps the ones in the region, writes docs/data.json
 docs/                       the page (GitHub Pages can serve this folder as is)
   index.html                tiles + a filterable table
@@ -40,7 +41,7 @@ a CSV as the ledger, and a static page under `docs/`. No server and no database.
 You need Python 3.10 or newer. Nothing to install.
 
 ```
-python3 tracker.py                  # builds docs/data.json from the sample CSV
+python3 tracker.py                  # builds docs/data.json from data/listings.csv
 python3 -m http.server -d docs 8000 # then open http://localhost:8000
 python3 -m unittest discover -s tests -t . -v
 ```
@@ -71,10 +72,10 @@ system's LICENSE.
 
 ## Open choices (yours to make)
 
-- **Region.** `config.json` starts with Illinois plus IN, WI, IA, MO and MI. Presets for
-  "Chicago area" and "Illinois only" sit under `region_presets`: copy one into `region`, or
-  write your own list of states and cities.
-- **Where listings come from.** Nothing fetches real data yet. Options to weigh: entering
+- **Region.** Set to 60 miles around Franklin, WI (Milwaukee County), which reaches into northern
+  Illinois. Change `center` or `radius_miles` in `config.json`, or copy another preset from
+  `region_presets` into `region`.
+- **Where listings come from.** Listings are added to the CSV by hand after reading public pages. Options to weigh: entering
   listings by hand into the CSV, a broker's or marketplace's export or API, or email alerts from
   listing sites. Check each site's terms before collecting from it; many don't allow scraping.
 - **What counts as a listing.** For sale, takeover and franchise resale are the starting types.
@@ -82,6 +83,38 @@ system's LICENSE.
 - **What to track over time.** Price cuts, how long a listing has been up, listings that
   disappear. SpicyCar keeps daily snapshots in a CSV for this, if that's a direction you want.
 - **What the page shows.** A map, a shortlist, saved notes per business, alerts. All open.
+
+## How the radius works
+
+Distance is a straight line from Franklin to the listing's city center, not driving miles.
+City coordinates come from `data/places.csv`, which covers Wisconsin and Illinois only; for a
+center elsewhere, add that area's cities. A listing whose city isn't in the file is left out and
+named when `tracker.py` runs. If a state has two places with the same name, the nearer one counts.
+
+City coordinates: [GeoNames](https://www.geonames.org/) (CC BY 4.0, trimmed, one wrong point
+removed), with smaller places from
+[US-Cities-Database](https://github.com/kelvins/US-Cities-Database) (MIT, © 2017 Kelvin S. do Prado).
+
+### Measuring from an exact address
+
+This repo is public, so `config.json` uses the city of Franklin. To measure from an exact point,
+create `config.local.json` (git ignores it):
+
+```
+{ "center": { "lat": 0.0, "lon": 0.0 }, "output_file": "docs/data.local.json" }
+```
+
+`tracker.py` then also builds `docs/data.local.json`, which the page uses on localhost only.
+Neither file should ever be committed.
+
+## How listings are scored
+
+Out of 100: price against profit (30), loan coverage after paying yourself (30), size of the profit
+(15), and what the listing says (25: ten or more years, staff in place, repeat customers, seller helps
+with the handover, reason for selling). The assumptions sit under `scoring` in `config.json`.
+
+A listing is held back as **verify first** when its figures conflict, when it asks about a year of
+profit or less, or when it claims to keep over 40% of sales. Those are often errors, not bargains.
 
 ## Adding your own listings
 

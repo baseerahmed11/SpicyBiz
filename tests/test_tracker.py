@@ -1,4 +1,7 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import tracker
 
@@ -23,6 +26,76 @@ class RegionTest(unittest.TestCase):
         self.assertFalse(tracker.in_region(listing(city="Rockford"), region))
 
 
+class RadiusTest(unittest.TestCase):
+    region = {"name": "50 mi", "states": ["WI", "IL"], "cities": [],
+              "center": {"lat": 42.88863, "lon": -88.03842}, "radius_miles": 50}
+
+    def setUp(self):
+        self.places = tracker.load_places()
+
+    def miles(self, city, state):
+        return tracker.distance(listing(city=city, state=state), self.region, self.places)
+
+    def test_distances_from_franklin(self):
+        self.assertAlmostEqual(self.miles("Franklin", "WI"), 0, delta=0.1)
+        self.assertAlmostEqual(self.miles("Milwaukee", "WI"), 12, delta=2)
+        self.assertLess(self.miles("Kenosha", "WI"), 50)
+        self.assertLess(self.miles("Waukegan", "IL"), 50)
+        self.assertGreater(self.miles("Chicago", "IL"), 50)
+        self.assertGreater(self.miles("Madison", "WI"), 50)
+
+    def test_city_spellings(self):
+        self.assertEqual(self.miles("St. Francis", "WI"), self.miles("Saint Francis", "wi"))
+        self.assertEqual(self.miles("Mt Pleasant", "WI"), self.miles("Mount Pleasant", "WI"))
+
+    def test_build_applies_radius_and_reports_unknown_cities(self):
+        rows = [listing(id="A", city="Racine", state="WI"), listing(id="B", city="Chicago"),
+                listing(id="C", city="Nowhereville", state="WI")]
+        with mock.patch.object(tracker, "load_listings", return_value=rows):
+            data = tracker.build({"source_file": "x.csv", "region": self.region})
+        self.assertEqual([l["id"] for l in data["listings"]], ["A"])
+        self.assertEqual(len(data["unplaced"]), 1)
+        self.assertIn("Nowhereville", data["unplaced"][0])
+
+
+class AssessTest(unittest.TestCase):
+    scoring = {"owner_pay": 70000, "down_payment": 0.1, "loan_rate": 0.105, "loan_years": 10,
+               "min_coverage": 1.25, "top_picks": 5}
+
+    def verdict(self, **kw):
+        return tracker.assess(listing(**kw), self.scoring)["verdict"]
+
+    def test_loan_payment(self):
+        self.assertAlmostEqual(tracker.yearly_loan_payment(539000, self.scoring), 78548, delta=20)
+
+    def test_verdicts(self):
+        good = dict(asking_price=400000, cash_flow=200000, annual_revenue=800000)
+        self.assertEqual(self.verdict(**good), "worth meeting")
+        self.assertEqual(self.verdict(**good, in_range="ask"), "ask location")
+        self.assertEqual(self.verdict(**good, needs="license"), "needs license")
+        self.assertEqual(self.verdict(**good, conflict="two figures"), "verify first")
+        self.assertEqual(self.verdict(**{**good, "asking_price": 200000}), "verify first")
+        self.assertEqual(self.verdict(**{**good, "annual_revenue": 300000}), "verify first")
+        self.assertEqual(self.verdict(**{**good, "cash_flow": 90000}), "too thin")
+        self.assertEqual(self.verdict(cash_flow=None), "no numbers")
+
+
+class PrivateCenterTest(unittest.TestCase):
+    config = {"output_file": "docs/data.json",
+              "region": {"name": "R", "center": {"lat": 1, "lon": 2}, "radius_miles": 60}}
+
+    def test_private_center_never_touches_public_config(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "config.local.json"
+            self.assertIsNone(tracker.with_private_center(self.config, path))
+            path.write_text('{"center": {"lat": 3, "lon": 4}, "output_file": "docs/data.local.json"}')
+            private = tracker.with_private_center(self.config, path)
+        self.assertEqual(private["region"]["center"], {"lat": 3, "lon": 4})
+        self.assertEqual(private["region"]["radius_miles"], 60)
+        self.assertEqual(private["output_file"], "docs/data.local.json")
+        self.assertEqual(self.config["region"]["center"], {"lat": 1, "lon": 2})
+
+
 class NumbersTest(unittest.TestCase):
     def test_multiple(self):
         self.assertEqual(tracker.multiple(listing()), 2.0)
@@ -42,7 +115,12 @@ class BuildTest(unittest.TestCase):
         states = set(config["region"]["states"])
         self.assertTrue(data["listings"])
         self.assertTrue(all(l["state"] in states for l in data["listings"]))
-        self.assertTrue(data["sample_data"])
+        self.assertFalse(data["sample_data"])
+        by_id = {l["id"]: l for l in data["listings"]}
+        self.assertTrue(data["top_picks"])
+        for i in data["top_picks"]:
+            self.assertEqual(by_id[i]["verdict"], "worth meeting")
+            self.assertTrue(by_id[i]["url"] and by_id[i]["contact"])
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@
   function fmtMoney(v) { return v == null ? '–' : money.format(v); }
   function fmtMultiple(v) { return v == null ? '–' : v.toFixed(1) + '×'; }
 
+  function fmtPct(v) { return Math.round(v * 100) + '%'; }
   function fmtMiles(v) { return v == null ? '–' : v.toFixed(0) + ' mi'; }
 
   function cell(text, cls) {
@@ -35,8 +36,8 @@
   function renderPicks(data) {
     var s = data.scoring;
     if (!s) return;
-    $('assumptions').textContent = 'Assumes ' + Math.round(s.down_payment * 100) + '% down, a ' + s.loan_years + '-year loan at ' +
-      (s.loan_rate * 100).toFixed(1) + '%, and ' + money.format(s.owner_pay) + ' a year to pay yourself or a manager.';
+    $('assumptions').textContent = 'Assumes you pay all cash, with no loan. A hired manager costs ' + money.format(s.manager_pay) +
+      ' a year. Profit is before income tax, as stated by the seller.';
     data.top_picks.forEach(function (id, i) {
       var l = all.filter(function (x) { return x.id === id; })[0];
       var card = document.createElement('article');
@@ -47,9 +48,9 @@
       where.className = 'sc-note';
       where.textContent = place(l) + ' · score ' + l.score + (l.listed_on ? ' · listed ' + l.listed_on : '');
       card.appendChild(where);
-      para(card, 'Price', fmtMoney(l.asking_price) + ' (' + fmtMultiple(l.multiple) + ' yearly profit)');
-      para(card, 'Stated profit', fmtMoney(l.cash_flow) + ' a year');
-      para(card, 'Left after loan and your pay', fmtMoney(l.left_over) + ' a year');
+      para(card, 'Price', fmtMoney(l.asking_price) + ' cash');
+      para(card, 'Expected yearly profit, you run it', fmtMoney(l.cash_flow) + ' (' + fmtPct(l.return_owner_run) + ' of your cash back each year)');
+      para(card, 'Expected yearly profit, with a manager', fmtMoney(l.profit_with_manager) + ' (' + fmtPct(l.return_with_manager) + ')');
       para(card, 'Watch out', l.watch);
       para(card, 'Ask the owner', l.ask);
       para(card, 'Contact', l.contact);
@@ -81,7 +82,7 @@
     if (!rows.length) {
       var tr = document.createElement('tr');
       var td = cell('No listings match these filters.');
-      td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+      td.colSpan = 9; tr.appendChild(td); body.appendChild(tr);
       return;
     }
     rows.forEach(function (l) {
@@ -102,7 +103,8 @@
       tr.appendChild(typeCell);
       tr.appendChild(cell(fmtMoney(l.asking_price), 'sc-num'));
       tr.appendChild(cell(fmtMoney(l.cash_flow), 'sc-num'));
-      tr.appendChild(cell(fmtMultiple(l.multiple), 'sc-num'));
+      tr.appendChild(cell(fmtMoney(l.profit_with_manager), 'sc-num'));
+      tr.appendChild(cell(l.multiple == null ? '–' : l.multiple.toFixed(1), 'sc-num'));
       tr.appendChild(cell(l.score == null ? '–' : l.score, 'sc-num'));
       body.appendChild(tr);
     });
@@ -131,6 +133,6 @@
       render();
     })
     .catch(function () {
-      $('rows').innerHTML = '<tr><td colspan="8">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="9">Could not load data.json. Run <code>python3 tracker.py</code>, then serve the docs folder.</td></tr>';
     });
 })();

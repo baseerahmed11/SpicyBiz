@@ -70,14 +70,16 @@ class RadiusTest(unittest.TestCase):
 
 
 class AssessTest(unittest.TestCase):
-    scoring = {"owner_pay": 70000, "down_payment": 0.1, "loan_rate": 0.105, "loan_years": 10,
-               "min_coverage": 1.25, "top_picks": 5}
+    scoring = {"manager_pay": 70000, "min_return": 0.15, "top_picks": 5}
 
     def verdict(self, **kw):
         return tracker.assess(listing(**kw), self.scoring)["verdict"]
 
-    def test_loan_payment(self):
-        self.assertAlmostEqual(tracker.yearly_loan_payment(539000, self.scoring), 78548, delta=20)
+    def test_yearly_profit_paying_cash(self):
+        a = tracker.assess(listing(asking_price=400000, cash_flow=210000), self.scoring)
+        self.assertEqual(a["profit_with_manager"], 140000)
+        self.assertEqual(a["return_with_manager"], 0.35)
+        self.assertEqual(a["return_owner_run"], 0.525)
 
     def test_verdicts(self):
         good = dict(asking_price=400000, cash_flow=200000, annual_revenue=800000)

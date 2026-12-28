@@ -133,16 +133,11 @@ def clamp(x):
     return max(0.0, min(1.0, x))
 
 
-def yearly_loan_payment(price, scoring):
-    loan = price * (1 - scoring["down_payment"])
-    r, n = scoring["loan_rate"] / 12, scoring["loan_years"] * 12
-    return 12 * loan * r / (1 - (1 + r) ** -n)
-
-
 def assess(listing, scoring):
     """Score one listing 0-100 and say what kind of lead it is.
 
-    30 points price against profit, 30 loan coverage after paying yourself, 15 size of profit,
+    Assumes an all-cash purchase. 30 points price against profit, 30 yearly return on the cash
+    after paying a manager, 15 size of profit,
     25 for details in the listing (5 each: 10+ years, staff in place, repeat customers,
     seller helps with the handover, a stated reason for selling).
     """
@@ -150,11 +145,10 @@ def assess(listing, scoring):
     m = multiple(listing)
     if m is None:
         return {"score": None, "verdict": "no numbers", "flags": []}
-    debt = yearly_loan_payment(price, scoring)
-    left = flow - scoring["owner_pay"] - debt
-    coverage = (flow - scoring["owner_pay"]) / debt
+    managed = flow - scoring["manager_pay"]
+    cash_return = managed / price
     signals = [s for s in SIGNALS if s in (listing.get("signals") or "").split()]
-    score = (30 * clamp((5 - m) / 3.5) + 30 * clamp((coverage - 0.8) / 1.7)
+    score = (30 * clamp((5 - m) / 3.5) + 30 * clamp((cash_return - 0.05) / 0.30)
              + 15 * clamp(flow / 300000) + 5 * len(signals))
     flags = []
     if listing.get("conflict"):
@@ -167,14 +161,14 @@ def assess(listing, scoring):
         verdict = "verify first"
     elif listing.get("needs"):
         verdict = "needs license"
-    elif coverage < scoring["min_coverage"]:
+    elif cash_return < scoring["min_return"]:
         verdict = "too thin"
     elif listing.get("in_range") == "ask":
         verdict = "ask location"
     else:
         verdict = "worth meeting"
-    return {"score": round(score), "coverage": round(coverage, 2), "loan_payment": round(debt),
-            "left_over": round(left), "down_payment": round(price * scoring["down_payment"]),
+    return {"score": round(score), "profit_with_manager": managed,
+            "return_owner_run": round(flow / price, 3), "return_with_manager": round(cash_return, 3),
             "signals_found": signals, "flags": flags, "verdict": verdict}
 
 

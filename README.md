@@ -109,7 +109,7 @@ Neither file should ever be committed.
 
 ## How listings are scored
 
-Out of 100: price against profit (30), loan coverage after paying yourself (30), size of the profit
+Out of 100: price against profit (30), yearly return on an all-cash purchase after paying a manager (30), size of the profit
 (15), and what the listing says (25: ten or more years, staff in place, repeat customers, seller helps
 with the handover, reason for selling). The assumptions sit under `scoring` in `config.json`.
 

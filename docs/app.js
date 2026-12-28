@@ -93,7 +93,7 @@
       name.appendChild(cat);
       tr.appendChild(name);
       tr.appendChild(cell(place(l)));
-      tr.appendChild(cell(fmtMiles(l.distance_miles), 'sc-num'));
+      tr.appendChild(cell(fmtMiles(l.distance_miles) + (l.distance_from ? ' from ' + l.distance_from : ''), 'sc-num'));
       var typeCell = document.createElement('td');
       var chip = document.createElement('span');
       chip.className = 'sc-chip ' + (l.verdict === 'worth meeting' ? 'sc-chip--spice' : 'sc-chip--neutral');

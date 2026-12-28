@@ -44,6 +44,17 @@ class RadiusTest(unittest.TestCase):
         self.assertGreater(self.miles("Chicago", "IL"), 50)
         self.assertGreater(self.miles("Madison", "WI"), 50)
 
+    def test_second_area_adds_places_without_dropping_any(self):
+        region = dict(self.region, center=dict(self.region["center"], city="Franklin"), also=[
+            {"center": {"city": "Buffalo Grove", "lat": 42.15141, "lon": -87.95979}, "radius_miles": 15}])
+
+        def near(city, state):
+            return tracker.nearest_area(listing(city=city, state=state), region, self.places)[1]
+        self.assertEqual(near("Milwaukee", "WI"), "Franklin")
+        self.assertEqual(near("Schaumburg", "IL"), "Buffalo Grove")
+        self.assertEqual(near("Des Plaines", "IL"), "Buffalo Grove")
+        self.assertIsNone(near("Naperville", "IL"))
+
     def test_city_spellings(self):
         self.assertEqual(self.miles("St. Francis", "WI"), self.miles("Saint Francis", "wi"))
         self.assertEqual(self.miles("Mt Pleasant", "WI"), self.miles("Mount Pleasant", "WI"))

@@ -1,7 +1,7 @@
 # SpicyBiz
 
 **Tracks and ranks businesses that are listed for sale or up for takeover** — within
-60 miles of Franklin, Wisconsin. Where the listings come from and what it shows are still open. This is an early
+60 miles of Franklin, Wisconsin, or 15 miles of Buffalo Grove, Illinois. Where the listings come from and what it shows are still open. This is an early
 version.
 
 `data/listings.csv` holds real public listings, gathered December 28, 2026. Figures are what sellers state, not verified.
@@ -73,7 +73,7 @@ system's LICENSE.
 ## Open choices (yours to make)
 
 - **Region.** Set to 60 miles around Franklin, WI (Milwaukee County), which reaches into northern
-  Illinois. Change `center` or `radius_miles` in `config.json`, or copy another preset from
+  Illinois, plus 15 miles around Buffalo Grove, IL. More areas go under `also`. Change `center` or `radius_miles` in `config.json`, or copy another preset from
   `region_presets` into `region`.
 - **Where listings come from.** Listings are added to the CSV by hand after reading public pages. Options to weigh: entering
   listings by hand into the CSV, a broker's or marketplace's export or API, or email alerts from

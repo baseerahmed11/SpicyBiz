@@ -33,7 +33,8 @@ def with_private_center(config, path=ROOT / "config.local.json"):
     if not path.exists():
         return None
     local = load_config(path)
-    region = dict(config["region"], center=local["center"])
+    center = dict(config["region"]["center"], **local["center"])
+    region = dict(config["region"], center=center)
     return dict(config, region=region, output_file=local["output_file"])
 
 
@@ -86,6 +87,21 @@ def distance(listing, region, places):
         return None
     center = (region["center"]["lat"], region["center"]["lon"])
     return min(miles_between(center, p) for p in points)
+
+
+def nearest_area(listing, region, places):
+    """(miles, center city) of the closest search area that holds the listing.
+
+    Areas are the region's own center and radius plus any under "also". Returns (None, None)
+    when the city is unknown and (miles, None) when it is outside every area.
+    """
+    areas = [region] + region.get("also", [])
+    miles = [distance(listing, a, places) for a in areas]
+    if miles[0] is None:
+        return None, None
+    inside = [(m, a["center"].get("city", "center")) for m, a in zip(miles, areas)
+              if m <= a["radius_miles"]]
+    return min(inside) if inside else (min(miles), None)
 
 
 def in_region(listing, region):
@@ -185,18 +201,18 @@ def build(config):
     for l in listings:
         if not in_region(l, region):
             continue
-        miles = None
+        miles = near = None
         if radius is not None and not l["city"] and l.get("area"):
             pass  # broker gives only a county or region; in_range says how sure we are
         elif radius is not None:
-            miles = distance(l, region, places)
+            miles, near = nearest_area(l, region, places)
             if miles is None:
                 unplaced.append(f"{l['id']} {l['name']} ({l['city']}, {l['state']})")
                 continue
-            if miles > radius:
+            if near is None:
                 continue
             miles = round(miles, 1)
-        kept.append(dict(l, multiple=multiple(l), distance_miles=miles))
+        kept.append(dict(l, multiple=multiple(l), distance_miles=miles, distance_from=near))
     scoring = config.get("scoring")
     top = []
     if scoring:

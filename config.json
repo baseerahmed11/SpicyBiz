@@ -1,14 +1,17 @@
 {
   "_comment": "Everything here is a starting guess. Change it to whatever you want to track.",
   "region": {
-    "name": "Within 60 miles of Franklin, WI",
+    "name": "Within 60 miles of Franklin, WI or 15 miles of Buffalo Grove, IL",
     "states": ["WI", "IL"],
     "cities": [],
     "center": { "city": "Franklin", "state": "WI", "lat": 42.88863, "lon": -88.03842 },
-    "radius_miles": 60
+    "radius_miles": 60,
+    "also": [
+      { "center": { "city": "Buffalo Grove", "state": "IL", "lat": 42.15141, "lon": -87.95979 }, "radius_miles": 15 }
+    ]
   },
   "region_presets": {
-    "franklin": { "name": "Within 60 miles of Franklin, WI", "states": ["WI", "IL"], "cities": [], "center": { "city": "Franklin", "state": "WI", "lat": 42.88863, "lon": -88.03842 }, "radius_miles": 60 },
+    "franklin": { "name": "Within 60 miles of Franklin, WI or 15 miles of Buffalo Grove, IL", "states": ["WI", "IL"], "cities": [], "center": { "city": "Franklin", "state": "WI", "lat": 42.88863, "lon": -88.03842 }, "radius_miles": 60, "also": [{ "center": { "city": "Buffalo Grove", "state": "IL", "lat": 42.15141, "lon": -87.95979 }, "radius_miles": 15 }] },
     "chicago": { "name": "Chicago area", "states": ["IL"], "cities": ["Chicago", "Evanston", "Oak Park", "Schaumburg", "Naperville", "Joliet"] },
     "illinois": { "name": "Illinois", "states": ["IL"], "cities": [] },
     "midwest": { "name": "Illinois and nearby states", "states": ["IL", "IN", "WI", "IA", "MO", "MI"], "cities": [] }
